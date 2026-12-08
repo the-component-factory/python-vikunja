@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, Self, Unpack
 
@@ -23,6 +23,7 @@ from aiovikunja.models import (
     Info,
     Label,
     Project,
+    ProjectView,
     Task,
     TaskChanges,
     TaskPriority,
@@ -165,7 +166,18 @@ class VikunjaClient:
         Project.is_pseudo_project marks.
         """
         items = await self._request_all("projects")
-        return [_decode(Project.from_dict, item) for item in items]
+        projects = [_decode(Project.from_dict, item) for item in items]
+        return [
+            project
+            if project.views
+            else replace(project, views=await self.get_project_views(project.id))
+            for project in projects
+        ]
+
+    async def get_project_views(self, project_id: int) -> list[ProjectView]:
+        """Return the views of a project."""
+        payload, _ = await self._request(f"projects/{project_id}/views")
+        return [_decode(ProjectView.from_dict, item) for item in payload or []]
 
     async def get_tasks(
         self, *, done: bool | None = None, done_since: datetime | None = None
