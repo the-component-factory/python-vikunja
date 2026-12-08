@@ -14,6 +14,7 @@ import orjson
 import pytest
 
 from aiovikunja import (
+    TaskPriority,
     VikunjaAuthenticationError,
     VikunjaClient,
     VikunjaConnectionError,
@@ -180,6 +181,8 @@ async def test_create_task(responses: aiointercept, client: VikunjaClient) -> No
         "Water all plants",
         description="<p>Kitchen</p>",
         due_date=datetime(2026, 12, 11, 8, tzinfo=UTC),
+        priority=TaskPriority.URGENT,
+        reminders=[datetime(2026, 12, 11, 7, tzinfo=UTC)],
     )
     assert task.id == 2
     responses.assert_called_once_with(
@@ -189,6 +192,8 @@ async def test_create_task(responses: aiointercept, client: VikunjaClient) -> No
             "title": "Water all plants",
             "description": "<p>Kitchen</p>",
             "due_date": "2026-12-11T08:00:00+00:00",
+            "priority": 4,
+            "reminders": [{"reminder": "2026-12-11T07:00:00+00:00"}],
         },
         headers=HEADERS,
     )
@@ -259,6 +264,42 @@ async def test_update_task_unexpected(
     responses.get(f"{API}/tasks/2", json=["unexpected"])
     with pytest.raises(VikunjaError):
         await client.update_task(2, done=True)
+
+
+async def test_get_labels(
+    responses: aiointercept, client: VikunjaClient, snapshot: SnapshotAssertion
+) -> None:
+    """Test retrieving the labels."""
+    responses.get(
+        f"{API}/labels?page=1&per_page=50",
+        body=load_fixture("labels.json"),
+        headers={"x-pagination-total-pages": "1"},
+    )
+    assert await client.get_labels() == snapshot
+
+
+async def test_create_label(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test creating a label."""
+    label = orjson.loads(load_fixture("labels.json"))[0]  # pylint: disable=no-member
+    responses.put(f"{API}/labels", json=label)
+    assert (await client.create_label("home")).id == 1
+    responses.assert_called_once_with(
+        f"{API}/labels", METH_PUT, json={"title": "home"}, headers=HEADERS
+    )
+
+
+async def test_add_label_to_task(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test adding a label to a task."""
+    responses.put(
+        f"{API}/tasks/2/labels",
+        json={"label_id": 1, "created": "2026-12-08T12:46:59+01:00"},
+    )
+    await client.add_label_to_task(2, 1)
+    responses.assert_called_once_with(
+        f"{API}/tasks/2/labels", METH_PUT, json={"label_id": 1}, headers=HEADERS
+    )
 
 
 async def test_delete_task(responses: aiointercept, client: VikunjaClient) -> None:
