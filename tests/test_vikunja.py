@@ -594,3 +594,21 @@ async def test_move_task_to_bucket(
         json={"task_id": 5},
         headers=HEADERS,
     )
+
+
+async def test_get_notifications(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test retrieving the notifications, of which one is not read."""
+    responses.get(
+        f"{API}/notifications?page=1&per_page=50",
+        body=load_fixture("notifications.json"),
+        headers={"x-pagination-total-pages": "1"},
+    )
+    notifications = await client.get_notifications()
+    assert [notification.name for notification in notifications] == [
+        "task.comment",
+        "task.reminder",
+    ]
+    assert notifications[0].read_at is None
+    assert notifications[1].read_at == datetime(2026, 12, 8, 9, tzinfo=UTC)
