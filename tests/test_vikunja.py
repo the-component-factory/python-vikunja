@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
@@ -60,6 +61,12 @@ async def test_get_projects(
         False,
         True,
     ]
+    assert [project.list_view.id for project in projects if project.list_view] == [
+        1,
+        9,
+        5,
+    ]
+    assert replace(projects[0], views=[]).list_view is None
     responses.assert_called_once_with(
         f"{API}/projects", METH_GET, params=PAGE, headers=HEADERS
     )
@@ -109,6 +116,41 @@ async def test_get_open_and_recently_done_tasks(
             "filter": "done = false || done_at > 2026-12-01T00:00:00+00:00",
             **PAGE,
         },
+        headers=HEADERS,
+    )
+
+
+async def test_get_view_tasks(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test retrieving the tasks of a view in view order."""
+    responses.get(
+        f"{API}/projects/1/views/1/tasks?page=1&per_page=50",
+        body=load_fixture("view_tasks.json"),
+        headers={"x-pagination-total-pages": "1"},
+    )
+    tasks = await client.get_view_tasks(1, 1)
+    assert [(task.id, task.position) for task in tasks] == [
+        (2, 4096),
+        (4, 8192),
+        (3, 16384),
+    ]
+    responses.assert_called_once_with(
+        f"{API}/projects/1/views/1/tasks", METH_GET, params=PAGE, headers=HEADERS
+    )
+
+
+async def test_set_task_position(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test setting the position of a task in a view."""
+    responses.post(
+        f"{API}/tasks/2/position",
+        json={"task_id": 2, "project_view_id": 1, "position": 4096},
+    )
+    await client.set_task_position(2, 1, 4096)
+    responses.assert_called_once_with(
+        f"{API}/tasks/2/position",
+        METH_POST,
+        json={"task_id": 2, "project_view_id": 1, "position": 4096},
         headers=HEADERS,
     )
 

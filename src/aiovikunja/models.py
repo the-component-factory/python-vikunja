@@ -38,6 +38,17 @@ class User(DataClassORJSONMixin):
 
 
 @dataclass(frozen=True)
+class ProjectView(DataClassORJSONMixin):
+    """A view of a project, which shows its tasks in a layout."""
+
+    id: int
+    title: str
+    # "list", "gantt", "table" or "kanban".
+    view_kind: str
+    position: float
+
+
+@dataclass(frozen=True)
 class Project(DataClassORJSONMixin):
     """A Vikunja project, which holds tasks."""
 
@@ -51,6 +62,13 @@ class Project(DataClassORJSONMixin):
     is_archived: bool
     is_favorite: bool
     position: float
+    views: list[ProjectView]
+
+    @property
+    def list_view(self) -> ProjectView | None:
+        """Return the first list view of the project."""
+        list_views = [view for view in self.views if view.view_kind == "list"]
+        return min(list_views, key=lambda view: view.position, default=None)
 
     @property
     def is_pseudo_project(self) -> bool:
@@ -77,6 +95,8 @@ class Task(DataClassORJSONMixin):
     identifier: str
     # The number of the task in its project.
     index: int
+    # The position in a view. Only tasks of a view have a position.
+    position: float
     created: datetime
     updated: datetime
     done_at: datetime | None = field(
