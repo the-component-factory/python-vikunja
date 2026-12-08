@@ -266,6 +266,26 @@ async def test_update_task_unexpected(
         await client.update_task(2, done=True)
 
 
+async def test_touch_project(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test that touching a project sends the project back unchanged."""
+    project = orjson.loads(load_fixture("projects.json"))[0]  # pylint: disable=no-member
+    responses.get(f"{API}/projects/1", json=project)
+    responses.post(f"{API}/projects/1", json=project)
+    await client.touch_project(1)
+    responses.assert_called_with(
+        f"{API}/projects/1", METH_POST, json=project, headers=HEADERS
+    )
+
+
+async def test_touch_project_unexpected(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test that touching fails when Vikunja does not send a project."""
+    responses.get(f"{API}/projects/1", json=["unexpected"])
+    with pytest.raises(VikunjaError):
+        await client.touch_project(1)
+
+
 async def test_get_labels(
     responses: aiointercept, client: VikunjaClient, snapshot: SnapshotAssertion
 ) -> None:

@@ -303,6 +303,19 @@ class VikunjaClient:
         )
         return _decode(Webhook.from_dict, payload)
 
+    async def touch_project(self, project_id: int) -> None:
+        """Save a project without changes.
+
+        Vikunja then sends a project.updated event to the webhooks of the
+        project. Vikunja has no endpoint to test a webhook, so this can test
+        one. It changes only the time at which the project was updated.
+        """
+        project, _ = await self._request(f"projects/{project_id}")
+        if not isinstance(project, dict):
+            msg = f"Unexpected response of Vikunja for project {project_id}: {project}"
+            raise VikunjaError(msg)
+        await self._request(f"projects/{project_id}", method=METH_POST, json=project)
+
     async def delete_project_webhook(self, project_id: int, webhook_id: int) -> None:
         """Delete a webhook of a project."""
         await self._request(
