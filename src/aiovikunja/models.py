@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import IntEnum
 from typing import Any, NotRequired, TypedDict
 
@@ -23,6 +23,17 @@ def _optional_datetime(value: str) -> datetime | None:
 def _reminders(value: list[dict[str, Any]] | None) -> list[datetime]:
     # Vikunja also sends the time of a reminder relative to a date.
     return [datetime.fromisoformat(reminder["reminder"]) for reminder in value or []]
+
+
+class RepeatMode(IntEnum):
+    """How a task repeats when it is marked as done."""
+
+    # Move the dates of the task by Task.repeat_after.
+    DEFAULT = 0
+    # Move the dates of the task by one month.
+    MONTHLY = 1
+    # Set the dates to the time of completion plus Task.repeat_after.
+    FROM_CURRENT_DATE = 2
 
 
 class TaskPriority(IntEnum):
@@ -176,6 +187,12 @@ class Task(DataClassORJSONMixin):
     reminders: list[datetime] = field(
         default_factory=list, metadata=field_options(deserialize=_reminders)
     )
+    # Zero for a task that does not repeat, unless repeat_mode is MONTHLY.
+    repeat_after: timedelta = field(
+        default=timedelta(0),
+        metadata=field_options(deserialize=lambda value: timedelta(seconds=value)),
+    )
+    repeat_mode: RepeatMode = RepeatMode.DEFAULT
 
 
 class TaskChanges(TypedDict):
@@ -189,3 +206,5 @@ class TaskChanges(TypedDict):
     priority: NotRequired[TaskPriority]
     # An empty list clears the reminders.
     reminders: NotRequired[list[datetime]]
+    repeat_after: NotRequired[timedelta]
+    repeat_mode: NotRequired[RepeatMode]

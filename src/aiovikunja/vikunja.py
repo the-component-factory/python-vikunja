@@ -24,6 +24,7 @@ from aiovikunja.models import (
     Label,
     Project,
     ProjectView,
+    RepeatMode,
     Task,
     TaskChanges,
     TaskPriority,
@@ -33,7 +34,7 @@ from aiovikunja.models import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from datetime import datetime
+    from datetime import datetime, timedelta
 
     from multidict import CIMultiDictProxy
 
@@ -233,6 +234,8 @@ class VikunjaClient:
         due_date: datetime | None = None,
         priority: TaskPriority | None = None,
         reminders: list[datetime] | None = None,
+        repeat_after: timedelta | None = None,
+        repeat_mode: RepeatMode | None = None,
     ) -> Task:
         """Create a task in a project and return it."""
         task: dict[str, Any] = {"title": title}
@@ -246,6 +249,10 @@ class VikunjaClient:
             task["reminders"] = [
                 {"reminder": _serialize_datetime(reminder)} for reminder in reminders
             ]
+        if repeat_after is not None:
+            task["repeat_after"] = int(repeat_after.total_seconds())
+        if repeat_mode is not None:
+            task["repeat_mode"] = int(repeat_mode)
         payload, _ = await self._request(
             f"projects/{project_id}/tasks", method=METH_PUT, json=task
         )
@@ -271,6 +278,10 @@ class VikunjaClient:
                 {"reminder": _serialize_datetime(reminder)}
                 for reminder in changes["reminders"]
             ]
+        if "repeat_after" in changes:
+            task["repeat_after"] = int(changes["repeat_after"].total_seconds())
+        if "repeat_mode" in changes:
+            task["repeat_mode"] = int(changes["repeat_mode"])
         payload, _ = await self._request(
             f"tasks/{task_id}", method=METH_POST, json=task
         )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import aiohttp
@@ -14,6 +14,7 @@ import orjson
 import pytest
 
 from aiovikunja import (
+    RepeatMode,
     TaskPriority,
     VikunjaAuthenticationError,
     VikunjaClient,
@@ -477,4 +478,43 @@ async def test_get_projects_without_views(
     assert result[2].list_view.id == 5
     responses.assert_called_with(
         f"{API}/projects/{saved_filter['id']}/views", METH_GET, headers=HEADERS
+    )
+
+
+async def test_create_task_repeating(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test creating a task that repeats."""
+    responses.put(f"{API}/projects/1/tasks", body=load_fixture("task.json"))
+    task = await client.create_task(
+        1,
+        "Change the sheets",
+        repeat_after=timedelta(weeks=2),
+        repeat_mode=RepeatMode.FROM_CURRENT_DATE,
+    )
+    assert task.repeat_after == timedelta(weeks=1)
+    assert task.repeat_mode is RepeatMode.DEFAULT
+    responses.assert_called_once_with(
+        f"{API}/projects/1/tasks",
+        METH_PUT,
+        json={"title": "Change the sheets", "repeat_after": 1209600, "repeat_mode": 2},
+        headers=HEADERS,
+    )
+
+
+async def test_update_task_repeating(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test that an update sends the repeat interval in seconds."""
+    task = orjson.loads(load_fixture("task.json"))  # pylint: disable=no-member
+    responses.get(f"{API}/tasks/2", json=task)
+    responses.post(f"{API}/tasks/2", json=task)
+    await client.update_task(
+        2, repeat_after=timedelta(0), repeat_mode=RepeatMode.MONTHLY
+    )
+    responses.assert_called_with(
+        f"{API}/tasks/2",
+        METH_POST,
+        json=task | {"repeat_after": 0, "repeat_mode": 1},
+        headers=HEADERS,
     )

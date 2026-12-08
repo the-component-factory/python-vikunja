@@ -156,6 +156,8 @@
       'reminders': list([
         datetime.datetime(2026, 12, 11, 8, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       ]),
+      'repeat_after': datetime.timedelta(days=7),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Water all plants',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -177,6 +179,8 @@
       'project_id': 1,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': datetime.datetime(2026, 12, 9, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'title': 'Call plumber',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -198,6 +202,8 @@
       'project_id': 1,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Pay invoice',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -219,6 +225,8 @@
       'project_id': 2,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Bread',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -251,6 +259,8 @@
       'reminders': list([
         datetime.datetime(2026, 12, 11, 8, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       ]),
+      'repeat_after': datetime.timedelta(days=7),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Water all plants',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -272,6 +282,8 @@
       'project_id': 1,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': datetime.datetime(2026, 12, 9, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'title': 'Call plumber',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -293,6 +305,8 @@
       'project_id': 1,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Pay invoice',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -314,6 +328,8 @@
       'project_id': 2,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Bread',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -346,6 +362,8 @@
       'reminders': list([
         datetime.datetime(2026, 12, 11, 8, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       ]),
+      'repeat_after': datetime.timedelta(days=7),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Water all plants',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -367,6 +385,8 @@
       'project_id': 1,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': datetime.datetime(2026, 12, 9, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'title': 'Call plumber',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -388,6 +408,8 @@
       'project_id': 1,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Pay invoice',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -409,6 +431,8 @@
       'project_id': 2,
       'reminders': list([
       ]),
+      'repeat_after': datetime.timedelta(0),
+      'repeat_mode': <RepeatMode.DEFAULT: 0>,
       'start_date': None,
       'title': 'Bread',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
