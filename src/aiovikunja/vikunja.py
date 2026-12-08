@@ -27,6 +27,7 @@ from aiovikunja.models import (
     TaskChanges,
     TaskPriority,
     User,
+    Webhook,
 )
 
 if TYPE_CHECKING:
@@ -272,6 +273,40 @@ class VikunjaClient:
         """Add a label to a task."""
         await self._request(
             f"tasks/{task_id}/labels", method=METH_PUT, json={"label_id": label_id}
+        )
+
+    async def get_project_webhooks(self, project_id: int) -> list[Webhook]:
+        """Return the webhooks of a project."""
+        items = await self._request_all(f"projects/{project_id}/webhooks")
+        return [_decode(Webhook.from_dict, item) for item in items]
+
+    async def create_project_webhook(
+        self,
+        project_id: int,
+        target_url: str,
+        events: list[str],
+        *,
+        secret: str | None = None,
+    ) -> Webhook:
+        """Create a webhook for events of a project and its child projects.
+
+        With a secret, Vikunja signs each request. Check it with
+        verify_webhook_signature. By default Vikunja does not send webhooks
+        to private IP addresses. The Vikunja option
+        outgoingrequests.allownonroutableips changes this.
+        """
+        webhook: dict[str, Any] = {"target_url": target_url, "events": events}
+        if secret is not None:
+            webhook["secret"] = secret
+        payload, _ = await self._request(
+            f"projects/{project_id}/webhooks", method=METH_PUT, json=webhook
+        )
+        return _decode(Webhook.from_dict, payload)
+
+    async def delete_project_webhook(self, project_id: int, webhook_id: int) -> None:
+        """Delete a webhook of a project."""
+        await self._request(
+            f"projects/{project_id}/webhooks/{webhook_id}", method=METH_DELETE
         )
 
     async def delete_task(self, task_id: int) -> None:

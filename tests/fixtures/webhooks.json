@@ -1,0 +1,24 @@
+[
+  {
+    "id": 2,
+    "target_url": "http://homeassistant.local:8123/api/webhook/abc",
+    "events": [
+      "task.created",
+      "task.updated"
+    ],
+    "project_id": 1,
+    "user_id": 0,
+    "secret": "",
+    "basic_auth_user": "",
+    "basic_auth_password": "",
+    "created_by": {
+      "id": 1,
+      "name": "",
+      "username": "john",
+      "created": "2026-12-08T11:19:03+01:00",
+      "updated": "2026-12-08T11:19:03+01:00"
+    },
+    "created": "2026-12-08T12:48:52+01:00",
+    "updated": "2026-12-08T12:48:52+01:00"
+  }
+]

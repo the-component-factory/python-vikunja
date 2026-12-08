@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import IntEnum
-from typing import NotRequired, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from mashumaro import field_options
 from mashumaro.mixins.orjson import DataClassORJSONMixin
@@ -57,6 +57,27 @@ class Label(DataClassORJSONMixin):
     title: str
     description: str
     hex_color: str
+
+
+@dataclass(frozen=True)
+class Webhook(DataClassORJSONMixin):
+    """A webhook of a project. Vikunja never sends its secret back."""
+
+    id: int
+    project_id: int
+    target_url: str
+    events: list[str]
+
+
+@dataclass(frozen=True)
+class WebhookEvent(DataClassORJSONMixin):
+    """The body of a webhook request."""
+
+    # For example "task.updated".
+    event_name: str
+    time: datetime
+    # The changed item, for example {"task": {...}, "doer": {...}}.
+    data: dict[str, Any]
 
 
 @dataclass(frozen=True)
