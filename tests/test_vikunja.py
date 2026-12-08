@@ -1,0 +1,302 @@
+"""Asynchronous Python client for Vikunja."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
+import aiohttp
+from aiohttp.hdrs import METH_DELETE, METH_GET, METH_POST, METH_PUT
+from aiointercept import CallbackResult, aiointercept
+import orjson
+import pytest
+
+from aiovikunja import (
+    VikunjaAuthenticationError,
+    VikunjaClient,
+    VikunjaConnectionError,
+    VikunjaError,
+    VikunjaNotFoundError,
+)
+
+from . import load_fixture
+from .const import API, HEADERS, PAGE, TOKEN, URL
+
+if TYPE_CHECKING:
+    from syrupy import SnapshotAssertion
+
+
+async def test_get_info(
+    responses: aiointercept, client: VikunjaClient, snapshot: SnapshotAssertion
+) -> None:
+    """Test retrieving the server information."""
+    responses.get(f"{API}/info", body=load_fixture("info.json"))
+    assert await client.get_info() == snapshot
+    responses.assert_called_once_with(f"{API}/info", METH_GET, headers=HEADERS)
+
+
+async def test_get_user(
+    responses: aiointercept, client: VikunjaClient, snapshot: SnapshotAssertion
+) -> None:
+    """Test retrieving the user of the token."""
+    responses.get(f"{API}/user", body=load_fixture("user.json"))
+    assert await client.get_user() == snapshot
+
+
+async def test_get_projects(
+    responses: aiointercept, client: VikunjaClient, snapshot: SnapshotAssertion
+) -> None:
+    """Test retrieving the projects."""
+    responses.get(
+        f"{API}/projects?page=1&per_page=50",
+        body=load_fixture("projects.json"),
+        headers={"x-pagination-total-pages": "1"},
+    )
+    projects = await client.get_projects()
+    assert projects == snapshot
+    assert [project.is_pseudo_project for project in projects] == [
+        False,
+        False,
+        True,
+    ]
+    responses.assert_called_once_with(
+        f"{API}/projects", METH_GET, params=PAGE, headers=HEADERS
+    )
+
+
+@pytest.mark.parametrize(
+    ("done", "params"),
+    [
+        pytest.param(None, PAGE, id="all"),
+        pytest.param(False, {"filter": "done = false", **PAGE}, id="not_done"),
+        pytest.param(True, {"filter": "done = true", **PAGE}, id="done"),
+    ],
+)
+async def test_get_tasks(
+    responses: aiointercept,
+    client: VikunjaClient,
+    snapshot: SnapshotAssertion,
+    done: bool | None,  # noqa: FBT001
+    params: dict[str, str],
+) -> None:
+    """Test retrieving the tasks."""
+    query = "&".join(f"{key}={value}" for key, value in params.items())
+    responses.get(
+        f"{API}/tasks?{query}",
+        body=load_fixture("tasks.json"),
+        headers={"x-pagination-total-pages": "1"},
+    )
+    assert await client.get_tasks(done=done) == snapshot
+    responses.assert_called_once_with(
+        f"{API}/tasks", METH_GET, params=params, headers=HEADERS
+    )
+
+
+async def test_pagination(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test that the client reads all pages."""
+    first, *rest = orjson.loads(load_fixture("tasks.json"))  # pylint: disable=no-member
+    responses.get(
+        f"{API}/tasks?page=1&per_page=50",
+        json=[first],
+        headers={"x-pagination-total-pages": "2"},
+    )
+    responses.get(
+        f"{API}/tasks?page=2&per_page=50",
+        json=rest,
+        headers={"x-pagination-total-pages": "2"},
+    )
+    tasks = await client.get_tasks()
+    assert [task.id for task in tasks] == [2, 3, 4, 5]
+
+
+async def test_create_task(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test creating a task with all fields."""
+    responses.put(f"{API}/projects/1/tasks", body=load_fixture("task.json"))
+    task = await client.create_task(
+        1,
+        "Water all plants",
+        description="<p>Kitchen</p>",
+        due_date=datetime(2026, 12, 11, 8, tzinfo=UTC),
+    )
+    assert task.id == 2
+    responses.assert_called_once_with(
+        f"{API}/projects/1/tasks",
+        METH_PUT,
+        json={
+            "title": "Water all plants",
+            "description": "<p>Kitchen</p>",
+            "due_date": "2026-12-11T08:00:00+00:00",
+        },
+        headers=HEADERS,
+    )
+
+
+async def test_create_task_title_only(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test creating a task with only a title."""
+    responses.put(f"{API}/projects/1/tasks", body=load_fixture("task.json"))
+    await client.create_task(1, "Water all plants")
+    responses.assert_called_once_with(
+        f"{API}/projects/1/tasks",
+        METH_PUT,
+        json={"title": "Water all plants"},
+        headers=HEADERS,
+    )
+
+
+@pytest.mark.parametrize(
+    ("due_date", "sent_due_date"),
+    [
+        pytest.param(None, None, id="clear"),
+        pytest.param(
+            datetime(2026, 12, 11, 8, tzinfo=UTC),
+            "2026-12-11T08:00:00+00:00",
+            id="set",
+        ),
+    ],
+)
+async def test_update_task(
+    responses: aiointercept,
+    client: VikunjaClient,
+    due_date: datetime | None,
+    sent_due_date: str | None,
+) -> None:
+    """Test that an update sends the full task with the changes."""
+    task = orjson.loads(load_fixture("task.json"))  # pylint: disable=no-member
+    responses.get(f"{API}/tasks/2", json=task)
+    responses.post(f"{API}/tasks/2", json=task | {"done": True})
+    updated = await client.update_task(2, done=True, due_date=due_date)
+    assert updated.done
+    responses.assert_called_with(
+        f"{API}/tasks/2",
+        METH_POST,
+        json=task | {"done": True, "due_date": sent_due_date},
+        headers=HEADERS,
+    )
+
+
+async def test_update_task_keeps_due_date(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test that an update without a due date sends the current due date."""
+    task = orjson.loads(load_fixture("task.json"))  # pylint: disable=no-member
+    responses.get(f"{API}/tasks/2", json=task)
+    responses.post(f"{API}/tasks/2", json=task)
+    await client.update_task(2, title="Water all plants")
+    responses.assert_called_with(
+        f"{API}/tasks/2", METH_POST, json=task, headers=HEADERS
+    )
+
+
+async def test_update_task_unexpected(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test that an update fails when Vikunja does not send a task."""
+    responses.get(f"{API}/tasks/2", json=["unexpected"])
+    with pytest.raises(VikunjaError):
+        await client.update_task(2, done=True)
+
+
+async def test_delete_task(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test deleting a task."""
+    responses.delete(f"{API}/tasks/2", json={"message": "Successfully deleted."})
+    await client.delete_task(2)
+    responses.assert_called_once_with(f"{API}/tasks/2", METH_DELETE, headers=HEADERS)
+
+
+async def test_url_with_prefix(responses: aiointercept) -> None:
+    """Test that the client keeps the path of the URL."""
+    responses.get(
+        "https://example.com/vikunja/api/v1/info", body=load_fixture("info.json")
+    )
+    async with (
+        aiohttp.ClientSession() as session,
+        VikunjaClient("https://example.com/vikunja/", TOKEN, session=session) as client,
+    ):
+        assert (await client.get_info()).version == "v2.8.0"
+
+
+async def test_own_session(responses: aiointercept) -> None:
+    """Test that the client makes and closes its own session."""
+    responses.get(f"{API}/info", body=load_fixture("info.json"))
+    async with VikunjaClient(URL, TOKEN) as client:
+        assert (await client.get_info()).version == "v2.8.0"
+        assert client.session is not None
+    assert client.session.closed
+
+
+async def test_unauthorized(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test that a rejected token raises an authentication error."""
+    responses.get(
+        f"{API}/user",
+        status=401,
+        json={
+            "code": 11,
+            "message": "missing, malformed, expired or otherwise invalid token provided",
+        },
+    )
+    with pytest.raises(VikunjaAuthenticationError):
+        await client.get_user()
+
+
+async def test_not_found(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test that a missing task raises a not found error."""
+    responses.delete(
+        f"{API}/tasks/9999",
+        status=404,
+        json={"code": 4002, "message": "This task does not exist"},
+    )
+    with pytest.raises(VikunjaNotFoundError):
+        await client.delete_task(9999)
+
+
+@pytest.mark.parametrize(
+    ("status", "kwargs"),
+    [
+        pytest.param(
+            403,
+            {"json": {"code": 3, "message": "Forbidden"}},
+            id="forbidden",
+        ),
+        pytest.param(500, {"body": "Internal Server Error"}, id="not_json"),
+        pytest.param(500, {"json": ["unexpected"]}, id="error_not_an_object"),
+        pytest.param(200, {"json": {"code": 0}}, id="not_a_list"),
+        pytest.param(200, {"json": [{"id": 1}]}, id="missing_field"),
+        pytest.param(200, {"json": ["unexpected"]}, id="not_a_project"),
+    ],
+)
+async def test_errors(
+    responses: aiointercept,
+    client: VikunjaClient,
+    status: int,
+    kwargs: dict[str, object],
+) -> None:
+    """Test that failed requests raise VikunjaError."""
+    responses.get(f"{API}/projects?page=1&per_page=50", status=status, **kwargs)
+    with pytest.raises(VikunjaError):
+        await client.get_projects()
+
+
+async def test_connection_error(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test that a connection error raises VikunjaConnectionError."""
+    responses.get(f"{API}/user", exception=True)
+    with pytest.raises(VikunjaConnectionError):
+        await client.get_user()
+
+
+async def test_timeout(responses: aiointercept) -> None:
+    """Test that a timeout raises VikunjaConnectionError."""
+
+    async def slow_response(*_args: object, **_kwargs: object) -> CallbackResult:
+        await asyncio.sleep(1)
+        return CallbackResult(body=load_fixture("user.json"))
+
+    responses.get(f"{API}/user", callback=slow_response)
+    async with (
+        aiohttp.ClientSession() as session,
+        VikunjaClient(URL, TOKEN, session=session, request_timeout=0) as client,
+    ):
+        with pytest.raises(VikunjaConnectionError):
+            await client.get_user()
