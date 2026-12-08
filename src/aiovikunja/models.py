@@ -119,6 +119,16 @@ class ProjectView(DataClassORJSONMixin):
 
 
 @dataclass(frozen=True)
+class Bucket(DataClassORJSONMixin):
+    """A bucket, or column, of a kanban view."""
+
+    id: int
+    title: str
+    project_view_id: int
+    position: float
+
+
+@dataclass(frozen=True)
 class Project(DataClassORJSONMixin):
     """A Vikunja project, which holds tasks."""
 
@@ -145,8 +155,16 @@ class Project(DataClassORJSONMixin):
     @property
     def list_view(self) -> ProjectView | None:
         """Return the first list view of the project."""
-        list_views = [view for view in self.views if view.view_kind == "list"]
-        return min(list_views, key=lambda view: view.position, default=None)
+        return self._first_view("list")
+
+    @property
+    def kanban_view(self) -> ProjectView | None:
+        """Return the first kanban view of the project."""
+        return self._first_view("kanban")
+
+    def _first_view(self, view_kind: str) -> ProjectView | None:
+        views = [view for view in self.views if view.view_kind == view_kind]
+        return min(views, key=lambda view: view.position, default=None)
 
     @property
     def is_pseudo_project(self) -> bool:
