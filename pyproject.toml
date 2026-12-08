@@ -30,6 +30,8 @@ dependencies = [
     "yarl>=1.6.0",
     "mashumaro>=3.11,<4",
     "orjson>=3.9.0",
+    "markdownify>=1.1.0",
+    "markdown>=3.6",
 ]
 
 [project.urls]
