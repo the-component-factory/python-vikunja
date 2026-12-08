@@ -133,6 +133,8 @@
 # name: test_get_tasks[all]
   list([
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '<p>Kitchen</p>',
       'done': False,
@@ -163,6 +165,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -186,6 +190,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -209,6 +215,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -236,6 +244,8 @@
 # name: test_get_tasks[done]
   list([
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '<p>Kitchen</p>',
       'done': False,
@@ -266,6 +276,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -289,6 +301,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -312,6 +326,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -339,6 +355,8 @@
 # name: test_get_tasks[not_done]
   list([
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '<p>Kitchen</p>',
       'done': False,
@@ -369,6 +387,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -392,6 +412,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,
@@ -415,6 +437,8 @@
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
     }),
     dict({
+      'assignees': list([
+      ]),
       'created': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'description': '',
       'done': False,

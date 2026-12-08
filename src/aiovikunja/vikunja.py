@@ -60,7 +60,7 @@ def _serialize_datetime(value: datetime | None) -> str | None:
 
 
 @dataclass
-class VikunjaClient:
+class VikunjaClient:  # pylint: disable=too-many-public-methods
     """Main class for handling connections with Vikunja.
 
     The URL is the address of the Vikunja API without /api/v1, for example
@@ -311,6 +311,19 @@ class VikunjaClient:
             f"tasks/{task_id}/labels/bulk",
             method=METH_POST,
             json={"labels": [{"id": label_id} for label_id in label_ids]},
+        )
+
+    async def search_users(self, query: str) -> list[User]:
+        """Return the users whose username, name or email matches a query."""
+        payload, _ = await self._request("users", params={"s": query})
+        return [_decode(User.from_dict, item) for item in payload or []]
+
+    async def set_task_assignees(self, task_id: int, user_ids: list[int]) -> None:
+        """Set the assignees of a task. It removes the users that are not given."""
+        await self._request(
+            f"tasks/{task_id}/assignees/bulk",
+            method=METH_POST,
+            json={"assignees": [{"id": user_id} for user_id in user_ids]},
         )
 
     async def get_project_webhooks(self, project_id: int) -> list[Webhook]:
