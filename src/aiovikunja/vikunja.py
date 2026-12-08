@@ -158,14 +158,21 @@ class VikunjaClient:
         items = await self._request_all("projects")
         return [_decode(Project.from_dict, item) for item in items]
 
-    async def get_tasks(self, *, done: bool | None = None) -> list[Task]:
+    async def get_tasks(
+        self, *, done: bool | None = None, done_since: datetime | None = None
+    ) -> list[Task]:
         """Return the tasks of all projects, also of archived projects.
 
-        Give done to get only the tasks that are done or not done.
+        Give done to get only the tasks that are done or not done. Give
+        done_since with done=False to also get the tasks that were done
+        after that time.
         """
-        params = None
+        filters = []
         if done is not None:
-            params = {"filter": f"done = {str(done).lower()}"}
+            filters.append(f"done = {str(done).lower()}")
+        if done_since is not None:
+            filters.append(f"done_at > {done_since.isoformat()}")
+        params = {"filter": " || ".join(filters)} if filters else None
         items = await self._request_all("tasks", params)
         return [_decode(Task.from_dict, item) for item in items]
 

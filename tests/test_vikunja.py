@@ -93,6 +93,26 @@ async def test_get_tasks(
     )
 
 
+async def test_get_open_and_recently_done_tasks(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test retrieving the open tasks and the tasks done since a time."""
+    responses.get(
+        f"{API}/tasks?filter=done+%3D+false+%7C%7C+done_at+%3E+2026-12-01T00:00:00%2B00:00&per_page=50&page=1",
+        body=load_fixture("tasks.json"),
+    )
+    await client.get_tasks(done=False, done_since=datetime(2026, 12, 1, tzinfo=UTC))
+    responses.assert_called_once_with(
+        f"{API}/tasks",
+        METH_GET,
+        params={
+            "filter": "done = false || done_at > 2026-12-01T00:00:00+00:00",
+            **PAGE,
+        },
+        headers=HEADERS,
+    )
+
+
 async def test_pagination(responses: aiointercept, client: VikunjaClient) -> None:
     """Test that the client reads all pages."""
     first, *rest = orjson.loads(load_fixture("tasks.json"))  # pylint: disable=no-member
