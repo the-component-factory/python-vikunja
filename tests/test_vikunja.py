@@ -453,3 +453,28 @@ async def test_timeout(responses: aiointercept) -> None:
     ):
         with pytest.raises(VikunjaConnectionError):
             await client.get_user()
+
+
+async def test_get_projects_without_views(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test fetching the views of a saved filter that the project list lacks."""
+    projects = orjson.loads(load_fixture("projects.json"))  # pylint: disable=no-member
+    saved_filter = projects[2]
+    views = saved_filter["views"]
+    saved_filter["views"] = None
+    responses.get(
+        f"{API}/projects?page=1&per_page=50",
+        body=orjson.dumps(projects).decode(),  # pylint: disable=no-member
+        headers={"x-pagination-total-pages": "1"},
+    )
+    responses.get(
+        f"{API}/projects/{saved_filter['id']}/views",
+        body=orjson.dumps(views).decode(),  # pylint: disable=no-member
+    )
+    result = await client.get_projects()
+    assert result[2].list_view
+    assert result[2].list_view.id == 5
+    responses.assert_called_with(
+        f"{API}/projects/{saved_filter['id']}/views", METH_GET, headers=HEADERS
+    )

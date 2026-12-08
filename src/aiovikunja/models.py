@@ -110,7 +110,15 @@ class Project(DataClassORJSONMixin):
     is_archived: bool
     is_favorite: bool
     position: float
-    views: list[ProjectView]
+    # The project list of Vikunja has no views for some saved filters.
+    # VikunjaClient.get_projects fetches them.
+    views: list[ProjectView] = field(
+        metadata=field_options(
+            deserialize=lambda value: [
+                ProjectView.from_dict(view) for view in value or []
+            ]
+        ),
+    )
 
     @property
     def list_view(self) -> ProjectView | None:
