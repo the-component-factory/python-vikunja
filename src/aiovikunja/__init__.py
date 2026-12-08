@@ -7,15 +7,26 @@ from .exceptions import (
     VikunjaNotFoundError,
 )
 from .markdown import html_to_markdown, markdown_to_html
-from .models import Info, Project, ProjectView, Task, TaskChanges, User
+from .models import (
+    Info,
+    Label,
+    Project,
+    ProjectView,
+    Task,
+    TaskChanges,
+    TaskPriority,
+    User,
+)
 from .vikunja import VikunjaClient
 
 __all__ = [
     "Info",
+    "Label",
     "Project",
     "ProjectView",
     "Task",
     "TaskChanges",
+    "TaskPriority",
     "User",
     "VikunjaAuthenticationError",
     "VikunjaClient",

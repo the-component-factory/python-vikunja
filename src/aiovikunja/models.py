@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import IntEnum
 from typing import NotRequired, TypedDict
 
 from mashumaro import field_options
@@ -17,6 +18,17 @@ def _optional_datetime(value: str) -> datetime | None:
     if value == ZERO_TIME:
         return None
     return datetime.fromisoformat(value)
+
+
+class TaskPriority(IntEnum):
+    """The priority of a task."""
+
+    UNSET = 0
+    LOW = 1
+    MEDIUM = 2
+    HIGH = 3
+    URGENT = 4
+    DO_NOW = 5
 
 
 @dataclass(frozen=True)
@@ -35,6 +47,16 @@ class User(DataClassORJSONMixin):
     username: str
     # The display name. It is empty when the user did not set one.
     name: str
+
+
+@dataclass(frozen=True)
+class Label(DataClassORJSONMixin):
+    """A label, which the user can add to tasks of all projects."""
+
+    id: int
+    title: str
+    description: str
+    hex_color: str
 
 
 @dataclass(frozen=True)

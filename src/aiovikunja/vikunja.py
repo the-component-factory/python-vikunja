@@ -19,7 +19,15 @@ from aiovikunja.exceptions import (
     VikunjaError,
     VikunjaNotFoundError,
 )
-from aiovikunja.models import Info, Project, Task, TaskChanges, User
+from aiovikunja.models import (
+    Info,
+    Label,
+    Project,
+    Task,
+    TaskChanges,
+    TaskPriority,
+    User,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -203,13 +211,15 @@ class VikunjaClient:
             },
         )
 
-    async def create_task(
+    async def create_task(  # noqa: PLR0913
         self,
         project_id: int,
         title: str,
         *,
         description: str | None = None,
         due_date: datetime | None = None,
+        priority: TaskPriority | None = None,
+        reminders: list[datetime] | None = None,
     ) -> Task:
         """Create a task in a project and return it."""
         task: dict[str, Any] = {"title": title}
@@ -217,6 +227,12 @@ class VikunjaClient:
             task["description"] = description
         if due_date is not None:
             task["due_date"] = _serialize_datetime(due_date)
+        if priority is not None:
+            task["priority"] = int(priority)
+        if reminders:
+            task["reminders"] = [
+                {"reminder": _serialize_datetime(reminder)} for reminder in reminders
+            ]
         payload, _ = await self._request(
             f"projects/{project_id}/tasks", method=METH_PUT, json=task
         )
@@ -239,6 +255,24 @@ class VikunjaClient:
             f"tasks/{task_id}", method=METH_POST, json=task
         )
         return _decode(Task.from_dict, payload)
+
+    async def get_labels(self) -> list[Label]:
+        """Return the labels that the user can use."""
+        items = await self._request_all("labels")
+        return [_decode(Label.from_dict, item) for item in items]
+
+    async def create_label(self, title: str) -> Label:
+        """Create a label and return it."""
+        payload, _ = await self._request(
+            "labels", method=METH_PUT, json={"title": title}
+        )
+        return _decode(Label.from_dict, payload)
+
+    async def add_label_to_task(self, task_id: int, label_id: int) -> None:
+        """Add a label to a task."""
+        await self._request(
+            f"tasks/{task_id}/labels", method=METH_PUT, json={"label_id": label_id}
+        )
 
     async def delete_task(self, task_id: int) -> None:
         """Move a task to the trash. Vikunja deletes it after 30 days."""
