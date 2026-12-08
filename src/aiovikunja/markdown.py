@@ -8,7 +8,7 @@ from markdownify import markdownify
 
 def html_to_markdown(html: str) -> str:
     """Return the Markdown of a description from the Vikunja editor."""
-    return str(markdownify(html, heading_style="ATX", bullets="-")).strip()
+    return markdownify(html, heading_style="ATX", bullets="-").strip()
 
 
 def markdown_to_html(text: str) -> str:
@@ -16,4 +16,4 @@ def markdown_to_html(text: str) -> str:
 
     A single line break stays a line break, as people type it in a text box.
     """
-    return markdown(text, extensions=["nl2br"])
+    return str(markdown(text, extensions=["nl2br"]))
