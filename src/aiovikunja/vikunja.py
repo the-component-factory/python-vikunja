@@ -20,6 +20,7 @@ from aiovikunja.exceptions import (
     VikunjaNotFoundError,
 )
 from aiovikunja.models import (
+    Bucket,
     Info,
     Label,
     Project,
@@ -207,6 +208,27 @@ class VikunjaClient:  # pylint: disable=too-many-public-methods
         """
         items = await self._request_all(f"projects/{project_id}/views/{view_id}/tasks")
         return [_decode(Task.from_dict, item) for item in items]
+
+    async def get_buckets(self, project_id: int, view_id: int) -> list[Bucket]:
+        """Return the buckets of a kanban view, in their order."""
+        payload, _ = await self._request(
+            f"projects/{project_id}/views/{view_id}/buckets"
+        )
+        buckets = [_decode(Bucket.from_dict, item) for item in payload or []]
+        return sorted(buckets, key=lambda bucket: bucket.position)
+
+    async def move_task_to_bucket(
+        self, project_id: int, view_id: int, bucket_id: int, task_id: int
+    ) -> None:
+        """Move a task to a bucket of a kanban view.
+
+        A move to the done bucket of the view marks the task as done.
+        """
+        await self._request(
+            f"projects/{project_id}/views/{view_id}/buckets/{bucket_id}/tasks",
+            method=METH_POST,
+            json={"task_id": task_id},
+        )
 
     async def set_task_position(
         self, task_id: int, view_id: int, position: float

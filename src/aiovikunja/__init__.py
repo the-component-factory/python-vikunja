@@ -8,6 +8,7 @@ from .exceptions import (
 )
 from .markdown import html_to_markdown, markdown_to_html
 from .models import (
+    Bucket,
     Info,
     Label,
     Project,
@@ -26,6 +27,7 @@ from .webhooks import SIGNATURE_HEADER, verify_webhook_signature
 
 __all__ = [
     "SIGNATURE_HEADER",
+    "Bucket",
     "Info",
     "Label",
     "Project",

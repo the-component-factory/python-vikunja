@@ -70,6 +70,11 @@ async def test_get_projects(
         5,
     ]
     assert replace(projects[0], views=[]).list_view is None
+    assert [project.kanban_view.id for project in projects if project.kanban_view] == [
+        4,
+        12,
+        8,
+    ]
     responses.assert_called_once_with(
         f"{API}/projects", METH_GET, params=PAGE, headers=HEADERS
     )
@@ -562,5 +567,30 @@ async def test_add_task_comment(responses: aiointercept, client: VikunjaClient) 
         f"{API}/tasks/2/comments",
         METH_PUT,
         json={"comment": "<p>Done at 14:32</p>"},
+        headers=HEADERS,
+    )
+
+
+async def test_get_buckets(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test retrieving the buckets of a kanban view in their order."""
+    buckets = orjson.loads(load_fixture("buckets.json"))  # pylint: disable=no-member
+    responses.get(
+        f"{API}/projects/1/views/4/buckets",
+        body=orjson.dumps(buckets[::-1]).decode(),  # pylint: disable=no-member
+    )
+    result = await client.get_buckets(1, 4)
+    assert [bucket.title for bucket in result] == ["To-Do", "Doing", "Done"]
+
+
+async def test_move_task_to_bucket(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test moving a task to a bucket."""
+    responses.post(f"{API}/projects/1/views/4/buckets/2/tasks", json={})
+    await client.move_task_to_bucket(1, 4, 2, 5)
+    responses.assert_called_once_with(
+        f"{API}/projects/1/views/4/buckets/2/tasks",
+        METH_POST,
+        json={"task_id": 5},
         headers=HEADERS,
     )
