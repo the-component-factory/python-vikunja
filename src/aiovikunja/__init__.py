@@ -6,12 +6,13 @@ from .exceptions import (
     VikunjaError,
     VikunjaNotFoundError,
 )
-from .models import Info, Project, Task, TaskChanges, User
+from .models import Info, Project, ProjectView, Task, TaskChanges, User
 from .vikunja import VikunjaClient
 
 __all__ = [
     "Info",
     "Project",
+    "ProjectView",
     "Task",
     "TaskChanges",
     "User",

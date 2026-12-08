@@ -176,6 +176,33 @@ class VikunjaClient:
         items = await self._request_all("tasks", params)
         return [_decode(Task.from_dict, item) for item in items]
 
+    async def get_view_tasks(self, project_id: int, view_id: int) -> list[Task]:
+        """Return the tasks of a list, gantt or table view, in view order.
+
+        The view filter applies. The default list view shows only the tasks
+        that are not done.
+        """
+        items = await self._request_all(f"projects/{project_id}/views/{view_id}/tasks")
+        return [_decode(Task.from_dict, item) for item in items]
+
+    async def set_task_position(
+        self, task_id: int, view_id: int, position: float
+    ) -> None:
+        """Set the position of a task in a view.
+
+        A lower position comes first. Put the task between two tasks with a
+        position between their positions.
+        """
+        await self._request(
+            f"tasks/{task_id}/position",
+            method=METH_POST,
+            json={
+                "task_id": task_id,
+                "project_view_id": view_id,
+                "position": position,
+            },
+        )
+
     async def create_task(
         self,
         project_id: int,
