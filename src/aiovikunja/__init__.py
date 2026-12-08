@@ -16,10 +16,14 @@ from .models import (
     TaskChanges,
     TaskPriority,
     User,
+    Webhook,
+    WebhookEvent,
 )
 from .vikunja import VikunjaClient
+from .webhooks import SIGNATURE_HEADER, verify_webhook_signature
 
 __all__ = [
+    "SIGNATURE_HEADER",
     "Info",
     "Label",
     "Project",
@@ -33,6 +37,9 @@ __all__ = [
     "VikunjaConnectionError",
     "VikunjaError",
     "VikunjaNotFoundError",
+    "Webhook",
+    "WebhookEvent",
     "html_to_markdown",
     "markdown_to_html",
+    "verify_webhook_signature",
 ]
