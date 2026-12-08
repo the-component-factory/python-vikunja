@@ -85,6 +85,12 @@ class Task(DataClassORJSONMixin):
     due_date: datetime | None = field(
         metadata=field_options(deserialize=_optional_datetime)
     )
+    start_date: datetime | None = field(
+        metadata=field_options(deserialize=_optional_datetime)
+    )
+    end_date: datetime | None = field(
+        metadata=field_options(deserialize=_optional_datetime)
+    )
 
 
 class TaskChanges(TypedDict):
