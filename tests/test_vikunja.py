@@ -15,6 +15,7 @@ import pytest
 
 from aiovikunja import (
     RepeatMode,
+    Task,
     TaskPriority,
     VikunjaAuthenticationError,
     VikunjaClient,
@@ -518,3 +519,34 @@ async def test_update_task_repeating(
         json=task | {"repeat_after": 0, "repeat_mode": 1},
         headers=HEADERS,
     )
+
+
+async def test_search_users(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test searching users."""
+    responses.get(f"{API}/users?s=john", body=f"[{load_fixture('user.json')}]")
+    users = await client.search_users("john")
+    assert [user.id for user in users] == [1]
+    responses.assert_called_once_with(
+        f"{API}/users", METH_GET, params={"s": "john"}, headers=HEADERS
+    )
+
+
+async def test_set_task_assignees(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test that setting the assignees sends all user IDs."""
+    responses.post(f"{API}/tasks/2/assignees/bulk", json={"assignees": []})
+    await client.set_task_assignees(2, [1, 3])
+    responses.assert_called_once_with(
+        f"{API}/tasks/2/assignees/bulk",
+        METH_POST,
+        json={"assignees": [{"id": 1}, {"id": 3}]},
+        headers=HEADERS,
+    )
+
+
+async def test_task_assignees() -> None:
+    """Test the assignees of a task."""
+    task = orjson.loads(load_fixture("task.json"))  # pylint: disable=no-member
+    task["assignees"] = [orjson.loads(load_fixture("user.json"))]  # pylint: disable=no-member
+    assert [user.username for user in Task.from_dict(task).assignees] == ["john"]

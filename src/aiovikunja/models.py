@@ -187,6 +187,12 @@ class Task(DataClassORJSONMixin):
     reminders: list[datetime] = field(
         default_factory=list, metadata=field_options(deserialize=_reminders)
     )
+    assignees: list[User] = field(
+        default_factory=list,
+        metadata=field_options(
+            deserialize=lambda value: [User.from_dict(user) for user in value or []]
+        ),
+    )
     # Zero for a task that does not repeat, unless repeat_mode is MONTHLY.
     repeat_after: timedelta = field(
         default=timedelta(0),
