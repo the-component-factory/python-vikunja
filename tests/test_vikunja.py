@@ -550,3 +550,17 @@ async def test_task_assignees() -> None:
     task = orjson.loads(load_fixture("task.json"))  # pylint: disable=no-member
     task["assignees"] = [orjson.loads(load_fixture("user.json"))]  # pylint: disable=no-member
     assert [user.username for user in Task.from_dict(task).assignees] == ["john"]
+
+
+async def test_add_task_comment(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test adding a comment to a task."""
+    responses.put(f"{API}/tasks/2/comments", body=load_fixture("comment.json"))
+    comment = await client.add_task_comment(2, "<p>Done at 14:32</p>")
+    assert comment.id == 1
+    assert comment.author.username == "john"
+    responses.assert_called_once_with(
+        f"{API}/tasks/2/comments",
+        METH_PUT,
+        json={"comment": "<p>Done at 14:32</p>"},
+        headers=HEADERS,
+    )

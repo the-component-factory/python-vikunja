@@ -76,6 +76,17 @@ class Label(DataClassORJSONMixin):
 
 
 @dataclass(frozen=True)
+class TaskComment(DataClassORJSONMixin):
+    """A comment on a task."""
+
+    id: int
+    # HTML from the Vikunja editor, for example "<p>Done</p>".
+    comment: str
+    author: User
+    created: datetime
+
+
+@dataclass(frozen=True)
 class Webhook(DataClassORJSONMixin):
     """A webhook of a project. Vikunja never sends its secret back."""
 

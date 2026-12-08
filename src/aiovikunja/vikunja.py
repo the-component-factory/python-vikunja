@@ -27,6 +27,7 @@ from aiovikunja.models import (
     RepeatMode,
     Task,
     TaskChanges,
+    TaskComment,
     TaskPriority,
     User,
     Webhook,
@@ -312,6 +313,13 @@ class VikunjaClient:  # pylint: disable=too-many-public-methods
             method=METH_POST,
             json={"labels": [{"id": label_id} for label_id in label_ids]},
         )
+
+    async def add_task_comment(self, task_id: int, comment: str) -> TaskComment:
+        """Add a comment in HTML to a task and return it."""
+        payload, _ = await self._request(
+            f"tasks/{task_id}/comments", method=METH_PUT, json={"comment": comment}
+        )
+        return _decode(TaskComment.from_dict, payload)
 
     async def search_users(self, query: str) -> list[User]:
         """Return the users whose username, name or email matches a query."""
