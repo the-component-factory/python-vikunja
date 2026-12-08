@@ -252,6 +252,13 @@ class VikunjaClient:
         task.update(changes)
         if "due_date" in changes:
             task["due_date"] = _serialize_datetime(changes["due_date"])
+        if "priority" in changes:
+            task["priority"] = int(changes["priority"])
+        if "reminders" in changes:
+            task["reminders"] = [
+                {"reminder": _serialize_datetime(reminder)}
+                for reminder in changes["reminders"]
+            ]
         payload, _ = await self._request(
             f"tasks/{task_id}", method=METH_POST, json=task
         )
@@ -273,6 +280,14 @@ class VikunjaClient:
         """Add a label to a task."""
         await self._request(
             f"tasks/{task_id}/labels", method=METH_PUT, json={"label_id": label_id}
+        )
+
+    async def set_task_labels(self, task_id: int, label_ids: list[int]) -> None:
+        """Set the labels of a task. It removes the labels that are not given."""
+        await self._request(
+            f"tasks/{task_id}/labels/bulk",
+            method=METH_POST,
+            json={"labels": [{"id": label_id} for label_id in label_ids]},
         )
 
     async def get_project_webhooks(self, project_id: int) -> list[Webhook]:

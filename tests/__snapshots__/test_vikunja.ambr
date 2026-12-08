@@ -142,9 +142,20 @@
       'id': 2,
       'identifier': '#2',
       'index': 2,
+      'labels': list([
+        dict({
+          'description': '',
+          'hex_color': '',
+          'id': 1,
+          'title': 'home',
+        }),
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+        datetime.datetime(2026, 12, 11, 8, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
+      ]),
       'start_date': None,
       'title': 'Water all plants',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -159,9 +170,13 @@
       'id': 3,
       'identifier': '#3',
       'index': 3,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+      ]),
       'start_date': datetime.datetime(2026, 12, 9, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'title': 'Call plumber',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -176,9 +191,13 @@
       'id': 4,
       'identifier': '#4',
       'index': 4,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+      ]),
       'start_date': None,
       'title': 'Pay invoice',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -193,9 +212,13 @@
       'id': 5,
       'identifier': '#1',
       'index': 1,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 2,
+      'reminders': list([
+      ]),
       'start_date': None,
       'title': 'Bread',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -214,9 +237,20 @@
       'id': 2,
       'identifier': '#2',
       'index': 2,
+      'labels': list([
+        dict({
+          'description': '',
+          'hex_color': '',
+          'id': 1,
+          'title': 'home',
+        }),
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+        datetime.datetime(2026, 12, 11, 8, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
+      ]),
       'start_date': None,
       'title': 'Water all plants',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -231,9 +265,13 @@
       'id': 3,
       'identifier': '#3',
       'index': 3,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+      ]),
       'start_date': datetime.datetime(2026, 12, 9, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'title': 'Call plumber',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -248,9 +286,13 @@
       'id': 4,
       'identifier': '#4',
       'index': 4,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+      ]),
       'start_date': None,
       'title': 'Pay invoice',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -265,9 +307,13 @@
       'id': 5,
       'identifier': '#1',
       'index': 1,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 2,
+      'reminders': list([
+      ]),
       'start_date': None,
       'title': 'Bread',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -286,9 +332,20 @@
       'id': 2,
       'identifier': '#2',
       'index': 2,
+      'labels': list([
+        dict({
+          'description': '',
+          'hex_color': '',
+          'id': 1,
+          'title': 'home',
+        }),
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+        datetime.datetime(2026, 12, 11, 8, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
+      ]),
       'start_date': None,
       'title': 'Water all plants',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -303,9 +360,13 @@
       'id': 3,
       'identifier': '#3',
       'index': 3,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+      ]),
       'start_date': datetime.datetime(2026, 12, 9, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
       'title': 'Call plumber',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -320,9 +381,13 @@
       'id': 4,
       'identifier': '#4',
       'index': 4,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 1,
+      'reminders': list([
+      ]),
       'start_date': None,
       'title': 'Pay invoice',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),
@@ -337,9 +402,13 @@
       'id': 5,
       'identifier': '#1',
       'index': 1,
+      'labels': list([
+      ]),
       'position': 0.0,
       'priority': 0,
       'project_id': 2,
+      'reminders': list([
+      ]),
       'start_date': None,
       'title': 'Bread',
       'updated': datetime.datetime(2026, 12, 8, 11, 28, 19, tzinfo=datetime.timezone(datetime.timedelta(seconds=3600))),

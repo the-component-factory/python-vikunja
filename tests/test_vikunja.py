@@ -257,6 +257,36 @@ async def test_update_task_keeps_due_date(
     )
 
 
+async def test_update_task_priority_and_reminders(
+    responses: aiointercept, client: VikunjaClient
+) -> None:
+    """Test that an update sends the priority and replaces the reminders."""
+    task = orjson.loads(load_fixture("task.json"))  # pylint: disable=no-member
+    responses.get(f"{API}/tasks/2", json=task)
+    responses.post(f"{API}/tasks/2", json=task)
+    reminder = datetime(2026, 12, 12, 9, tzinfo=UTC)
+    await client.update_task(2, priority=TaskPriority.URGENT, reminders=[reminder])
+    responses.assert_called_with(
+        f"{API}/tasks/2",
+        METH_POST,
+        json=task
+        | {"priority": 4, "reminders": [{"reminder": "2026-12-12T09:00:00+00:00"}]},
+        headers=HEADERS,
+    )
+
+
+async def test_set_task_labels(responses: aiointercept, client: VikunjaClient) -> None:
+    """Test that setting the labels sends all label IDs."""
+    responses.post(f"{API}/tasks/2/labels/bulk", json={"labels": []})
+    await client.set_task_labels(2, [1, 3])
+    responses.assert_called_once_with(
+        f"{API}/tasks/2/labels/bulk",
+        METH_POST,
+        json={"labels": [{"id": 1}, {"id": 3}]},
+        headers=HEADERS,
+    )
+
+
 async def test_update_task_unexpected(
     responses: aiointercept, client: VikunjaClient
 ) -> None:

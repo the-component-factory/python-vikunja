@@ -20,6 +20,11 @@ def _optional_datetime(value: str) -> datetime | None:
     return datetime.fromisoformat(value)
 
 
+def _reminders(value: list[dict[str, Any]] | None) -> list[datetime]:
+    # Vikunja also sends the time of a reminder relative to a date.
+    return [datetime.fromisoformat(reminder["reminder"]) for reminder in value or []]
+
+
 class TaskPriority(IntEnum):
     """The priority of a task."""
 
@@ -154,6 +159,15 @@ class Task(DataClassORJSONMixin):
     end_date: datetime | None = field(
         metadata=field_options(deserialize=_optional_datetime)
     )
+    labels: list[Label] = field(
+        default_factory=list,
+        metadata=field_options(
+            deserialize=lambda value: [Label.from_dict(label) for label in value or []]
+        ),
+    )
+    reminders: list[datetime] = field(
+        default_factory=list, metadata=field_options(deserialize=_reminders)
+    )
 
 
 class TaskChanges(TypedDict):
@@ -164,3 +178,6 @@ class TaskChanges(TypedDict):
     done: NotRequired[bool]
     # None clears the due date.
     due_date: NotRequired[datetime | None]
+    priority: NotRequired[TaskPriority]
+    # An empty list clears the reminders.
+    reminders: NotRequired[list[datetime]]
