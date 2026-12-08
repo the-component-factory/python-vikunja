@@ -14,8 +14,8 @@ from mashumaro.mixins.orjson import DataClassORJSONMixin
 ZERO_TIME = "0001-01-01T00:00:00Z"
 
 
-def _optional_datetime(value: str) -> datetime | None:
-    if value == ZERO_TIME:
+def _optional_datetime(value: str | None) -> datetime | None:
+    if value is None or value == ZERO_TIME:
         return None
     return datetime.fromisoformat(value)
 
@@ -84,6 +84,21 @@ class TaskComment(DataClassORJSONMixin):
     comment: str
     author: User
     created: datetime
+
+
+@dataclass(frozen=True)
+class Notification(DataClassORJSONMixin):
+    """A notification of the user, for example about a comment on a task."""
+
+    id: int
+    # The kind of notification, for example "task.comment" or "task.reminder".
+    name: str
+    # The details, which depend on the kind, for example {"task": {...}}.
+    notification: dict[str, Any]
+    created: datetime
+    read_at: datetime | None = field(
+        default=None, metadata=field_options(deserialize=_optional_datetime)
+    )
 
 
 @dataclass(frozen=True)

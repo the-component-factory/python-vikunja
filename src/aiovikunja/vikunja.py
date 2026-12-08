@@ -23,6 +23,7 @@ from aiovikunja.models import (
     Bucket,
     Info,
     Label,
+    Notification,
     Project,
     ProjectView,
     RepeatMode,
@@ -342,6 +343,11 @@ class VikunjaClient:  # pylint: disable=too-many-public-methods
             f"tasks/{task_id}/comments", method=METH_PUT, json={"comment": comment}
         )
         return _decode(TaskComment.from_dict, payload)
+
+    async def get_notifications(self) -> list[Notification]:
+        """Return the notifications of the user, the newest first."""
+        items = await self._request_all("notifications")
+        return [_decode(Notification.from_dict, item) for item in items]
 
     async def search_users(self, query: str) -> list[User]:
         """Return the users whose username, name or email matches a query."""
