@@ -1,0 +1,97 @@
+"""Models for Vikunja."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import NotRequired, TypedDict
+
+from mashumaro import field_options
+from mashumaro.mixins.orjson import DataClassORJSONMixin
+
+# Vikunja sends this time for a date that is not set.
+ZERO_TIME = "0001-01-01T00:00:00Z"
+
+
+def _optional_datetime(value: str) -> datetime | None:
+    if value == ZERO_TIME:
+        return None
+    return datetime.fromisoformat(value)
+
+
+@dataclass(frozen=True)
+class Info(DataClassORJSONMixin):
+    """Public information about the Vikunja server."""
+
+    version: str
+    frontend_url: str
+
+
+@dataclass(frozen=True)
+class User(DataClassORJSONMixin):
+    """A Vikunja user."""
+
+    id: int
+    username: str
+    # The display name. It is empty when the user did not set one.
+    name: str
+
+
+@dataclass(frozen=True)
+class Project(DataClassORJSONMixin):
+    """A Vikunja project, which holds tasks."""
+
+    id: int
+    title: str
+    description: str
+    identifier: str
+    hex_color: str
+    # 0 for a top-level project.
+    parent_project_id: int
+    is_archived: bool
+    is_favorite: bool
+    position: float
+
+    @property
+    def is_pseudo_project(self) -> bool:
+        """Return True if the project is a saved filter or the favorites.
+
+        These projects show tasks of other projects. They have a negative ID
+        and cannot hold tasks of their own.
+        """
+        return self.id < 0
+
+
+@dataclass(frozen=True)
+class Task(DataClassORJSONMixin):
+    """A Vikunja task."""
+
+    id: int
+    project_id: int
+    title: str
+    # HTML from the Vikunja editor, for example "<p>Kitchen</p>".
+    description: str
+    done: bool
+    priority: int
+    # The task identifier, for example "#2" or "SHOP-2".
+    identifier: str
+    # The number of the task in its project.
+    index: int
+    created: datetime
+    updated: datetime
+    done_at: datetime | None = field(
+        metadata=field_options(deserialize=_optional_datetime)
+    )
+    due_date: datetime | None = field(
+        metadata=field_options(deserialize=_optional_datetime)
+    )
+
+
+class TaskChanges(TypedDict):
+    """The fields of a task to change. Leave out a field to keep its value."""
+
+    title: NotRequired[str]
+    description: NotRequired[str]
+    done: NotRequired[bool]
+    # None clears the due date.
+    due_date: NotRequired[datetime | None]

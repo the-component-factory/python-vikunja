@@ -1,0 +1,224 @@
+"""Asynchronous Python client for Vikunja."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from http import HTTPStatus
+from typing import TYPE_CHECKING, Any, Self, Unpack
+
+from aiohttp import ClientError, ClientSession
+from aiohttp.hdrs import METH_DELETE, METH_GET, METH_POST, METH_PUT
+from mashumaro.exceptions import InvalidFieldValue, MissingField
+import orjson
+from yarl import URL
+
+from aiovikunja.exceptions import (
+    VikunjaAuthenticationError,
+    VikunjaConnectionError,
+    VikunjaError,
+    VikunjaNotFoundError,
+)
+from aiovikunja.models import Info, Project, Task, TaskChanges, User
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from datetime import datetime
+
+    from multidict import CIMultiDictProxy
+
+VERSION = "1"
+
+# Vikunja sends at most this many items per page by default. A server with a
+# lower limit sends fewer items and more pages.
+PAGE_SIZE = 50
+
+
+def _decode[T](decoder: Callable[[Any], T], payload: Any) -> T:
+    """Decode a response and raise VikunjaError when it does not match."""
+    try:
+        return decoder(payload)
+    except (MissingField, InvalidFieldValue, ValueError) as err:
+        msg = f"Unable to parse the response of Vikunja: {err}"
+        raise VikunjaError(msg) from err
+
+
+def _serialize_datetime(value: datetime | None) -> str | None:
+    """Return a time in the format of Vikunja. None clears the time."""
+    return None if value is None else value.isoformat()
+
+
+@dataclass
+class VikunjaClient:
+    """Main class for handling connections with Vikunja.
+
+    The URL is the address of the Vikunja API without /api/v1, for example
+    http://192.168.1.2:3456. The token is an API token of the user.
+    """
+
+    url: URL | str
+    token: str
+    session: ClientSession | None = None
+    request_timeout: int = 10
+    _close_session: bool = False
+
+    def _api_url(self, endpoint: str) -> URL:
+        url = URL(self.url)
+        return url.with_path(f"{url.path.rstrip('/')}/api/v1/{endpoint}")
+
+    async def _request(
+        self,
+        endpoint: str,
+        *,
+        method: str = METH_GET,
+        params: dict[str, str] | None = None,
+        json: dict[str, Any] | None = None,
+    ) -> tuple[Any, CIMultiDictProxy[str]]:
+        """Handle a request to Vikunja and return the payload and the headers."""
+        url = self._api_url(endpoint)
+        if self.session is None:
+            self.session = ClientSession()
+            self._close_session = True
+
+        headers = {
+            "User-Agent": f"python-vikunja/{VERSION}",
+            "Authorization": f"Bearer {self.token}",
+        }
+
+        try:
+            async with asyncio.timeout(self.request_timeout):
+                response = await self.session.request(
+                    method, url, headers=headers, params=params, json=json
+                )
+                body = await response.read()
+        except TimeoutError as err:
+            msg = f"Timeout occurred while connecting to {url}"
+            raise VikunjaConnectionError(msg) from err
+        except ClientError as err:
+            msg = f"Error occurred while communicating with {url}: {err}"
+            raise VikunjaConnectionError(msg) from err
+
+        try:
+            payload = orjson.loads(body)  # pylint: disable=no-member
+        except orjson.JSONDecodeError as err:  # pylint: disable=no-member
+            msg = f"Unexpected response with status {response.status} from {url}"
+            raise VikunjaError(msg) from err
+
+        if response.status < HTTPStatus.BAD_REQUEST:
+            return payload, response.headers
+
+        detail = payload.get("message") if isinstance(payload, dict) else None
+        msg = f"Request to {url} failed (status {response.status}): {detail}"
+        if response.status == HTTPStatus.UNAUTHORIZED:
+            raise VikunjaAuthenticationError(msg)
+        if response.status == HTTPStatus.NOT_FOUND:
+            raise VikunjaNotFoundError(msg)
+        raise VikunjaError(msg)
+
+    async def _request_all(
+        self, endpoint: str, params: dict[str, str] | None = None
+    ) -> list[Any]:
+        """Return the items of all pages of a list endpoint."""
+        items: list[Any] = []
+        params = {**(params or {}), "per_page": str(PAGE_SIZE)}
+        page = 1
+        while True:
+            payload, headers = await self._request(
+                endpoint,
+                params={
+                    **(params or {}),
+                    "page": str(page),
+                    "per_page": str(PAGE_SIZE),
+                },
+            )
+            if not isinstance(payload, list):
+                msg = f"Unexpected response of Vikunja for {endpoint}: {payload}"
+                raise VikunjaError(msg)
+            items.extend(payload)
+            if page >= int(headers.get("x-pagination-total-pages", "1")):
+                return items
+            page += 1
+
+    async def get_info(self) -> Info:
+        """Return public information about the server. It needs no token."""
+        payload, _ = await self._request("info")
+        return _decode(Info.from_dict, payload)
+
+    async def get_user(self) -> User:
+        """Return the user of the token."""
+        payload, _ = await self._request("user")
+        return _decode(User.from_dict, payload)
+
+    async def get_projects(self) -> list[Project]:
+        """Return the projects that are not archived.
+
+        The list also has saved filters and the favorites, which
+        Project.is_pseudo_project marks.
+        """
+        items = await self._request_all("projects")
+        return [_decode(Project.from_dict, item) for item in items]
+
+    async def get_tasks(self, *, done: bool | None = None) -> list[Task]:
+        """Return the tasks of all projects, also of archived projects.
+
+        Give done to get only the tasks that are done or not done.
+        """
+        params = None
+        if done is not None:
+            params = {"filter": f"done = {str(done).lower()}"}
+        items = await self._request_all("tasks", params)
+        return [_decode(Task.from_dict, item) for item in items]
+
+    async def create_task(
+        self,
+        project_id: int,
+        title: str,
+        *,
+        description: str | None = None,
+        due_date: datetime | None = None,
+    ) -> Task:
+        """Create a task in a project and return it."""
+        task: dict[str, Any] = {"title": title}
+        if description is not None:
+            task["description"] = description
+        if due_date is not None:
+            task["due_date"] = _serialize_datetime(due_date)
+        payload, _ = await self._request(
+            f"projects/{project_id}/tasks", method=METH_PUT, json=task
+        )
+        return _decode(Task.from_dict, payload)
+
+    async def update_task(self, task_id: int, **changes: Unpack[TaskChanges]) -> Task:
+        """Change fields of a task and return the task.
+
+        Vikunja clears every field that an update leaves out. So this gets
+        the task first and sends it back with the changes.
+        """
+        task, _ = await self._request(f"tasks/{task_id}")
+        if not isinstance(task, dict):
+            msg = f"Unexpected response of Vikunja for task {task_id}: {task}"
+            raise VikunjaError(msg)
+        task.update(changes)
+        if "due_date" in changes:
+            task["due_date"] = _serialize_datetime(changes["due_date"])
+        payload, _ = await self._request(
+            f"tasks/{task_id}", method=METH_POST, json=task
+        )
+        return _decode(Task.from_dict, payload)
+
+    async def delete_task(self, task_id: int) -> None:
+        """Move a task to the trash. Vikunja deletes it after 30 days."""
+        await self._request(f"tasks/{task_id}", method=METH_DELETE)
+
+    async def close(self) -> None:
+        """Close open client session."""
+        if self.session and self._close_session:
+            await self.session.close()
+
+    async def __aenter__(self) -> Self:
+        """Async enter."""
+        return self
+
+    async def __aexit__(self, *_exc_info: object) -> None:
+        """Async exit."""
+        await self.close()
